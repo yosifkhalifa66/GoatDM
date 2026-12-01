@@ -1,0 +1,1484 @@
+<Window x:Class="GoatDM.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="GoatDM"
+        Icon="pack://application:,,,/Assets/GoatDM.ico"
+        Width="1380"
+        Height="900"
+        MinWidth="1080"
+        MinHeight="740"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="#F4F6F1"
+        StateChanged="MainWindow_StateChanged"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Loaded="Window_Loaded">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="46"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="10"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Paper" Color="#F4F6F1" />
+        <SolidColorBrush x:Key="White" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="Ink" Color="#18241D" />
+        <SolidColorBrush x:Key="Muted" Color="#77847A" />
+        <SolidColorBrush x:Key="Line" Color="#E3E9E1" />
+        <SolidColorBrush x:Key="Forest" Color="#17261F" />
+        <SolidColorBrush x:Key="ForestRaised" Color="#21342A" />
+        <SolidColorBrush x:Key="ForestSelected" Color="#2B4235" />
+        <SolidColorBrush x:Key="ForestText" Color="#C3D0C6" />
+        <SolidColorBrush x:Key="Green" Color="#347956" />
+        <SolidColorBrush x:Key="GreenHover" Color="#286745" />
+        <SolidColorBrush x:Key="Mint" Color="#B8ED81" />
+        <SolidColorBrush x:Key="PaleGreen" Color="#E9F3E9" />
+        <SolidColorBrush x:Key="Amber" Color="#AE7028" />
+        <SolidColorBrush x:Key="PaleAmber" Color="#FBF0DD" />
+        <SolidColorBrush x:Key="Red" Color="#B64D48" />
+        <SolidColorBrush x:Key="PaleRed" Color="#F9E8E6" />
+        <SolidColorBrush x:Key="Blue" Color="#426B83" />
+        <SolidColorBrush x:Key="PaleBlue" Color="#EAF1F5" />
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="{StaticResource Green}" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource GreenHover}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="-1.5"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="0"
+                                                             Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.48" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SlimProgress" TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="PART_Track" ClipToBounds="True">
+                            <Border Background="#E7EDE6" CornerRadius="2" />
+                            <Border x:Name="PART_Indicator"
+                                    Background="{StaticResource Green}"
+                                    HorizontalAlignment="Left"
+                                    CornerRadius="2" />
+                            <Border x:Name="Marquee"
+                                    Width="42"
+                                    Background="{StaticResource Green}"
+                                    CornerRadius="2"
+                                    HorizontalAlignment="Left"
+                                    Visibility="Collapsed">
+                                <Border.RenderTransform>
+                                    <TranslateTransform X="-44" />
+                                </Border.RenderTransform>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsIndeterminate" Value="True">
+                                <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="Marquee" Property="Visibility" Value="Visible" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard x:Name="MarqueeStoryboard">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Marquee"
+                                                             Storyboard.TargetProperty="RenderTransform.X"
+                                                             From="-44"
+                                                             To="340"
+                                                             Duration="0:0:1"
+                                                             RepeatBehavior="Forever" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <RemoveStoryboard BeginStoryboardName="MarqueeStoryboard" />
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Background" Value="{StaticResource White}" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="13,0" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#F8FAF7" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#C9D6C9" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="-1.25"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="0"
+                                                             Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.76" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Foreground" Value="#67766C" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="9" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#EEF3ED" />
+                                <Setter Property="Foreground" Value="{StaticResource Green}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                             To="1.08"
+                                                             Duration="0:0:0.12" />
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                                             To="1.08"
+                                                             Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                             To="1"
+                                                             Duration="0:0:0.14" />
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                                             To="1"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.72" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RowPauseButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Downloading">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Scheduled">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RowResumeButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Queued">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Paused">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Failed">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RowOpenButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Completed">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TitleBarButton" TargetType="Button">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Foreground" Value="#66736A" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="7" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#E9EEE8" />
+                                <Setter Property="Foreground" Value="#26372C" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="-1"
+                                                             Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="0"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="Tag" Value="Close" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Surface" Property="Background" Value="#C84F49" />
+                                <Setter Property="Foreground" Value="White" />
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.65" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsPressed" Value="True" />
+                                    <Condition Property="Tag" Value="Close" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Surface" Property="Background" Value="#A83D38" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SidebarNavigation" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource ForestText}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="Padding" Value="13,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <Grid>
+                                <Border x:Name="ActiveMark"
+                                        Width="3"
+                                        HorizontalAlignment="Left"
+                                        Margin="-13,8,0,8"
+                                        Background="{StaticResource Mint}"
+                                        CornerRadius="2"
+                                        Opacity="0" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource ForestRaised}" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.X"
+                                                             To="3"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.X"
+                                                             To="0"
+                                                             Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource ForestSelected}" />
+                                <Setter TargetName="ActiveMark" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SidebarActionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource ForestText}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="Padding" Value="13,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}"
+                                RenderTransformOrigin="0,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource ForestRaised}" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.X"
+                                                             To="3"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.X"
+                                                             To="0"
+                                                             Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterToggle" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="13,8" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#E9EEE8" />
+                                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="-1"
+                                                             Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Surface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="0"
+                                                             Duration="0:0:0.14" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{StaticResource White}" />
+                                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SearchInput" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost" />
+                            <TextBlock x:Name="Watermark"
+                                       Text="{TemplateBinding Tag}"
+                                       Foreground="#9AA59B"
+                                       Visibility="Collapsed"
+                                       IsHitTestVisible="False"
+                                       VerticalAlignment="Center"
+                                       Margin="{TemplateBinding Padding}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Watermark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="Text" Value="{x:Null}">
+                                <Setter TargetName="Watermark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Watermark" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="QueueListItem" TargetType="ListViewItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="RowSurface" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <TranslateTransform />
+                            </Border.RenderTransform>
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowSurface" Property="Background" Value="#F8FAF7" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="RowSurface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="-1"
+                                                             Duration="0:0:0.16" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="RowSurface"
+                                                             Storyboard.TargetProperty="RenderTransform.Y"
+                                                             To="0"
+                                                             Duration="0:0:0.18" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowSurface" Property="Background" Value="#F0F6EF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="DownloadRowTemplate">
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                <Grid MinHeight="86" Margin="18,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="50" />
+                        <ColumnDefinition Width="*" MinWidth="200" />
+                        <ColumnDefinition Width="175" />
+                        <ColumnDefinition Width="108" />
+                        <ColumnDefinition Width="132" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="42" Height="42" CornerRadius="13" Background="{StaticResource PaleGreen}" VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center">
+                            <Path Width="16"
+                                  Height="16"
+                                  Data="M12,3 L12,12 M8,9 L12,13 L16,9 M5,17 L5,20 L19,20 L19,17"
+                                  Stroke="{StaticResource Green}"
+                                  StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding TypeLabel}"
+                                       Margin="0,2,0,0"
+                                       HorizontalAlignment="Center"
+                                       FontSize="7"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource Green}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{Binding FileName}"
+                                   FontFamily="Segoe UI Variable Text"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource Ink}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="1"
+                                   Text="{Binding RowSubtitle}"
+                                   Margin="0,3,0,0"
+                                   FontFamily="Segoe UI Variable Text"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource Muted}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Grid Grid.Row="2" Margin="0,9,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="62" />
+                            </Grid.ColumnDefinitions>
+                            <ProgressBar x:Name="RowProgress"
+                                         Style="{StaticResource SlimProgress}"
+                                         Height="5"
+                                         Minimum="0"
+                                         Maximum="100"
+                                         Value="{Binding Progress, Mode=OneWay}"
+                                         IsIndeterminate="{Binding IsIndeterminate}"
+                                         Foreground="{StaticResource Green}"
+                                         Background="#E7EDE6"
+                                         BorderThickness="0"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,9,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding ProgressLabel}"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource Green}"
+                                       TextAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Grid>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <TextBlock Text="{Binding SizeLabel}"
+                                   FontFamily="Segoe UI Variable Text"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#435148" />
+                        <TextBlock Text="{Binding SpeedLabel}"
+                                   Margin="0,5,0,0"
+                                   FontFamily="Segoe UI Variable Text"
+                                   FontSize="11"
+                                   Foreground="{StaticResource Muted}" />
+                    </StackPanel>
+
+                    <Border x:Name="StatusBadge"
+                            Grid.Column="3"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Padding="9,5"
+                            CornerRadius="7"
+                            Background="{StaticResource PaleBlue}">
+                        <TextBlock x:Name="StatusText"
+                                   Text="{Binding Status}"
+                                   FontFamily="Segoe UI Variable Text"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource Blue}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="4"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <Button Style="{StaticResource RowPauseButton}"
+                                ToolTip="Pause download"
+                                AutomationProperties.Name="Pause download"
+                                Click="PauseRow_Click">
+                            <Path Width="15" Height="15" Data="M8,5 L8,19 M16,5 L16,19"
+                                  Stroke="#536359" StrokeThickness="2.2" StrokeStartLineCap="Round" />
+                        </Button>
+                        <Button Style="{StaticResource RowResumeButton}"
+                                ToolTip="Resume or retry"
+                                AutomationProperties.Name="Resume or retry"
+                                Click="ResumeRow_Click">
+                            <Path Width="15" Height="15" Data="M7,4 L20,12 L7,20 Z"
+                                  Fill="{StaticResource Green}" Stretch="Uniform" />
+                        </Button>
+                        <Button Style="{StaticResource RowOpenButton}"
+                                ToolTip="Open completed file"
+                                AutomationProperties.Name="Open completed file"
+                                Click="OpenRow_Click">
+                            <Path Width="16" Height="16" Data="M3,7 L10,7 L12,9 L21,9 L21,19 L3,19 Z M3,7 L3,5 L9,5 L11,7"
+                                  Stroke="{StaticResource Green}" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" Stretch="Uniform" />
+                        </Button>
+                        <Button Style="{StaticResource IconButton}"
+                                ToolTip="Remove from list"
+                                AutomationProperties.Name="Remove download"
+                                Click="RemoveRow_Click">
+                            <Path Width="15" Height="15" Data="M5,7 L19,7 M10,11 L10,17 M14,11 L14,17 M6,7 L7,20 L17,20 L18,7 M9,7 L10,4 L14,4 L15,7"
+                                  Stroke="#849087" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" Stretch="Uniform" />
+                        </Button>
+                    </StackPanel>
+
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="Completed">
+                            <Setter TargetName="StatusBadge" Property="Background" Value="{StaticResource PaleGreen}" />
+                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource Green}" />
+                            <Setter TargetName="RowProgress" Property="Value" Value="100" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Downloading">
+                            <Setter TargetName="StatusBadge" Property="Background" Value="{StaticResource PaleGreen}" />
+                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource Green}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Paused">
+                            <Setter TargetName="StatusBadge" Property="Background" Value="{StaticResource PaleAmber}" />
+                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource Amber}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Failed">
+                            <Setter TargetName="StatusBadge" Property="Background" Value="{StaticResource PaleRed}" />
+                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource Red}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Queued">
+                            <Setter TargetName="StatusBadge" Property="Background" Value="{StaticResource PaleBlue}" />
+                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource Blue}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Scheduled">
+                            <Setter TargetName="StatusBadge" Property="Background" Value="{StaticResource PaleAmber}" />
+                            <Setter TargetName="StatusText" Property="Foreground" Value="{StaticResource Amber}" />
+                        </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Background="{StaticResource Paper}"
+              shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="150" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                <Border Width="25" Height="25" CornerRadius="8" Background="{StaticResource Forest}">
+                    <Path Data="M6,9 C8,8 9,6 8,3 C11,5 12,7 12,9 C13,7 15,5 18,4 C17,7 17,9 18,11 M7,10 C6,14 8,19 12,20 C16,19 18,14 17,10 M9,13 L9.05,13 M15,13 L15.05,13 M10,17 C11,18 13,18 14,17"
+                          Stroke="{StaticResource Mint}"
+                          StrokeThickness="1.35"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Stretch="Uniform"
+                          Margin="5" />
+                </Border>
+                <TextBlock Text="GoatDM"
+                           Margin="10,0,0,0"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe UI Variable Display"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource Ink}" />
+                <Border Margin="9,0,0,0" Padding="6,2" CornerRadius="5" Background="#E7EEE5">
+                    <TextBlock Text="1.0" FontSize="9.5" FontWeight="SemiBold" Foreground="#607066" />
+                </Border>
+            </StackPanel>
+            <TextBlock Grid.Column="1"
+                       Text="A little less waiting."
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontSize="11.5"
+                       Foreground="#98A39A" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                <Button Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
+                    <Path Width="13" Height="13" Data="M4,12 L20,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeStartLineCap="Round" />
+                </Button>
+                <Button x:Name="MaximizeButton" Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="Maximize" AutomationProperties.Name="Maximize or restore">
+                    <Grid Width="15" Height="15">
+                        <Path x:Name="MaximizeGlyph" Data="M4.5,4.5 L19.5,4.5 L19.5,19.5 L4.5,19.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" />
+                        <Path x:Name="RestoreGlyph" Data="M8,4.5 L19.5,4.5 L19.5,16 L17,16 L17,7 L8,7 Z M4.5,8 L16,8 L16,19.5 L4.5,19.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+                <Button Style="{StaticResource TitleBarButton}" Tag="Close" Click="Close_Click" ToolTip="Close" AutomationProperties.Name="Close GoatDM">
+                    <Path Width="13" Height="13" Data="M5,5 L19,19 M19,5 L5,19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeStartLineCap="Round" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid x:Name="AppBody"
+              Grid.Row="1"
+              Opacity="0"
+              RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <TranslateTransform Y="8" />
+            </Grid.RenderTransform>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource Forest}">
+                <Grid Margin="14,16,14,15">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Margin="5,3,5,27"
+                            Padding="13,13"
+                            CornerRadius="14"
+                            Background="#1E3027">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="37" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="34" Height="34" CornerRadius="11" Background="#31523D">
+                                <Path Data="M6,9 C8,8 9,6 8,3 C11,5 12,7 12,9 C13,7 15,5 18,4 C17,7 17,9 18,11 M7,10 C6,14 8,19 12,20 C16,19 18,14 17,10 M9,13 L9.05,13 M15,13 L15.05,13 M10,17 C11,18 13,18 14,17"
+                                      Stroke="{StaticResource Mint}"
+                                      StrokeThickness="1.45"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Stretch="Uniform"
+                                      Margin="7" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <TextBlock Text="GoatDM"
+                                           FontFamily="Segoe UI Variable Display"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="White" />
+                                <TextBlock Text="DOWNLOAD MANAGER"
+                                                       Margin="0,2,0,0"
+                                                       FontSize="8.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#A6B8AA" />
+                            </StackPanel>
+                            <Ellipse Grid.Column="2" Width="6" Height="6" Fill="{StaticResource Mint}" VerticalAlignment="Top" Margin="0,3,0,0" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Grid.Row="1"
+                               Text="LIBRARY"
+                               Margin="12,0,0,9"
+                               FontSize="9"
+                               FontWeight="Bold"
+                               Foreground="#74877A" />
+
+                    <StackPanel Grid.Row="2">
+                        <ToggleButton x:Name="DownloadsNav"
+                                      Style="{StaticResource SidebarNavigation}"
+                                      IsChecked="True"
+                                      AutomationProperties.Name="Downloads"
+                                      Click="DownloadsNav_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="M12,3 L12,15 M7,10 L12,15 L17,10 M4,19 L4,21 L20,21 L20,19"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                      StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="17" Height="17" />
+                                <TextBlock Grid.Column="1" Text="Downloads" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold" />
+                                <Border Grid.Column="2" x:Name="NavCountBadge" Background="#3A5545" CornerRadius="6" Padding="7,3">
+                                    <TextBlock x:Name="NavCountText" Text="0" FontSize="10" Foreground="#DAE8DC" />
+                                </Border>
+                            </Grid>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="HistoryNav"
+                                      Style="{StaticResource SidebarNavigation}"
+                                      AutomationProperties.Name="Completed downloads"
+                                      Click="HistoryNav_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="M3,12 A9,9 0 1 0 6,5 M3,3 L3,8 L8,8 M12,7 L12,12 L15,14"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                      StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="17" Height="17" />
+                                <TextBlock Grid.Column="1" Text="Completed" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium" />
+                            </Grid>
+                        </ToggleButton>
+
+                        <Button Style="{StaticResource SidebarActionButton}"
+                                Background="Transparent"
+                                AutomationProperties.Name="Import multiple links"
+                                Click="BatchImport_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="M8,6 L21,6 M8,12 L21,12 M8,18 L21,18 M3,6 L3.05,6 M3,12 L3.05,12 M3,18 L3.05,18"
+                                      Stroke="{StaticResource ForestText}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="17" Height="17" />
+                                <TextBlock Grid.Column="1" Text="Batch import" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium" />
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource SidebarActionButton}"
+                                Background="Transparent"
+                                AutomationProperties.Name="Manage playlist subscriptions"
+                                Click="ManageSubscriptions_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="M12,3 L12,7 M12,17 L12,21 M3,12 L7,12 M17,12 L21,12 M5.6,5.6 L8.4,8.4 M15.6,15.6 L18.4,18.4 M18.4,5.6 L15.6,8.4 M8.4,15.6 L5.6,18.4"
+                                      Stroke="{StaticResource ForestText}"
+                                      StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="17" Height="17" />
+                                <TextBlock Grid.Column="1" Text="Subscriptions" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium" />
+                            </Grid>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3">
+                        <Border Height="1" Margin="5,0,5,15" Background="#34453B" />
+                        <Button Style="{StaticResource SidebarActionButton}"
+                                Background="Transparent"
+                                AutomationProperties.Name="Open preferences"
+                                Click="Settings_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="22" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path Data="M4,7 L20,7 M4,17 L20,17 M8,7 L8,4 M15,17 L15,20 M14,7 A2,2 0 1 0 10,7 A2,2 0 1 0 14,7 M17,17 A2,2 0 1 0 13,17 A2,2 0 1 0 17,17"
+                                      Stroke="{StaticResource ForestText}"
+                                      StrokeThickness="1.6"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="17" Height="17" />
+                                <TextBlock Grid.Column="1" Text="Preferences" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12.5" FontWeight="Medium" />
+                            </Grid>
+                        </Button>
+                        <Border Margin="5,14,5,2"
+                                Padding="13,12"
+                                CornerRadius="12"
+                                Background="#1E3027">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{StaticResource Mint}" VerticalAlignment="Center" />
+                                    <TextBlock Text="READY TO DOWNLOAD"
+                                               Margin="8,0,0,0"
+                                               FontSize="9"
+                                               FontWeight="Bold"
+                                               Foreground="#D1DDCF" />
+                                </StackPanel>
+                                <TextBlock Text="Direct HTTP and HTTPS links"
+                                           Margin="0,8,0,0"
+                                           FontSize="10.5"
+                                           Foreground="#94A89A" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Made for the things you can save."
+                                   Margin="10,13,0,0"
+                                   FontSize="9.5"
+                                   Foreground="#718176" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer x:Name="MainScroll"
+                          Grid.Column="1"
+                          Background="{StaticResource Paper}"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="34,27,34,25">
+                <Grid Width="{Binding ViewportWidth, ElementName=MainScroll}"
+                      MaxWidth="1120"
+                      HorizontalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="2,0,2,23">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="YOUR LIBRARY"
+                                       FontSize="9.5"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource Green}" />
+                            <TextBlock Text="Downloads"
+                                       Margin="0,6,0,0"
+                                       FontFamily="Segoe UI Variable Display"
+                                       FontSize="31"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource Ink}" />
+                            <TextBlock Text="Everything you’re saving, in one quiet place."
+                                       Margin="1,4,0,0"
+                                       FontSize="12.5"
+                                       Foreground="{StaticResource Muted}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border VerticalAlignment="Center"
+                                    Padding="13,10"
+                                    CornerRadius="11"
+                                    Background="{StaticResource White}"
+                                    BorderBrush="{StaticResource Line}"
+                                    BorderThickness="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{StaticResource Green}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="QueueSummary"
+                                               Text="0 downloads"
+                                               Margin="8,0,0,0"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#56645A" />
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource SecondaryButton}"
+                                    Height="40"
+                                    Margin="9,0,0,0"
+                                    Padding="12,0"
+                                    AutomationProperties.Name="Schedule queued downloads"
+                                    Click="ScheduleQueue_Click">
+                                <TextBlock Text="Schedule" />
+                            </Button>
+                            <Button Style="{StaticResource PrimaryButton}"
+                                    Width="118"
+                                    Height="40"
+                                    Margin="9,0,0,0"
+                                    Padding="8,0"
+                                    AutomationProperties.Name="Start queued downloads"
+                                    Click="StartQueue_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Width="13" Height="13"
+                                          Data="M7,4 L20,12 L7,20 Z"
+                                          Fill="White" Stretch="Uniform" />
+                                    <TextBlock Text="Start queue" Margin="7,0,0,0" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1"
+                            Padding="20,17"
+                            Margin="0,0,0,21"
+                            CornerRadius="15"
+                            Background="{StaticResource White}"
+                            BorderBrush="{StaticResource Line}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="53" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="1,0,1,11">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="ADD A DOWNLOAD"
+                                               FontSize="9"
+                                               FontWeight="Bold"
+                                               Foreground="#718077" />
+                                    <TextBlock Text="Paste a URL, scan a page, or import a batch."
+                                               Margin="0,4,0,0"
+                                               FontSize="11.5"
+                                               Foreground="#9AA59C" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <ToggleButton x:Name="SmartModeToggle"
+                                                  Style="{StaticResource FilterToggle}"
+                                                  Padding="11,8"
+                                                  AutomationProperties.Name="Toggle Smart Mode"
+                                                  ToolTip="Use your saved media preset automatically for recognized videos. Playlists still open for review."
+                                                  Click="SmartModeToggle_Click" />
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Height="32"
+                                            Padding="11,0"
+                                            AutomationProperties.Name="Find downloadable links on a page"
+                                            Click="GrabPageLinks_Click">
+                                        <TextBlock Text="Find page links" />
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Margin="7,0,0,0"
+                                            Height="32"
+                                            Padding="11,0"
+                                            AutomationProperties.Name="Add multiple links"
+                                            Click="BatchImport_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Width="14" Height="14"
+                                                  Data="M8,6 L21,6 M8,12 L21,12 M8,18 L21,18 M3,6 L3.05,6 M3,12 L3.05,12 M3,18 L3.05,18"
+                                                  Stroke="#5D6A60" StrokeThickness="1.6"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                            <TextBlock Text="Add multiple" Margin="7,0,0,0" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Margin="7,0,0,0"
+                                            Height="32"
+                                            Padding="11,0"
+                                            AutomationProperties.Name="Import a saved queue"
+                                            Click="ImportQueue_Click">
+                                        <TextBlock Text="Import" />
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButton}"
+                                            Margin="7,0,0,0"
+                                            Height="32"
+                                            Padding="11,0"
+                                            AutomationProperties.Name="Export the unfinished queue"
+                                            Click="ExportQueue_Click">
+                                        <TextBlock Text="Export" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0"
+                                        CornerRadius="10"
+                                        Background="#F8FAF7"
+                                        BorderBrush="#E1E9E0"
+                                        BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="43" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Path Width="17" Height="17"
+                                              Data="M10,13 A5,5 0 0 0 17,13 L20,10 A5,5 0 0 0 13,3 L11,5 M14,11 A5,5 0 0 0 7,11 L4,14 A5,5 0 0 0 11,21 L13,19"
+                                              Stroke="#7E8C81" StrokeThickness="1.6"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              HorizontalAlignment="Center" />
+                                        <TextBox x:Name="UrlInput"
+                                                 Grid.Column="1"
+                                                 Style="{StaticResource SearchInput}"
+                                                 FontSize="13"
+                                                 Padding="0,0,12,0"
+                                                 Tag="Paste a YouTube link or direct file URL"
+                                                 AutomationProperties.Name="Direct download URL"
+                                                 AutomationProperties.HelpText="Paste a YouTube video or playlist, a Metalink document, or a direct HTTP/HTTPS file link."
+                                                 KeyDown="UrlInput_KeyDown" />
+                                    </Grid>
+                                </Border>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Margin="9,0,0,0"
+                                        Height="42"
+                                        AutomationProperties.Name="Paste link from clipboard"
+                                        Click="Paste_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Width="14" Height="14"
+                                              Data="M8,4 L6,4 L6,21 L19,21 L19,4 L17,4 M9,3 L15,3 L15,7 L9,7 Z M9,12 L16,12 M9,16 L16,16"
+                                              Stroke="#657268" StrokeThickness="1.45"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round" />
+                                        <TextBlock Text="Paste" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Margin="9,0,0,0"
+                                        Width="130"
+                                        AutomationProperties.Name="Add download link"
+                                        Click="AddDownload_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Width="15" Height="15"
+                                              Data="M12,5 L12,19 M5,12 L19,12"
+                                              Stroke="White" StrokeThickness="1.9"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        <TextBlock Text="Add link" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="2" Margin="2,0,2,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ToggleButton x:Name="AllFilter"
+                                          Style="{StaticResource FilterToggle}"
+                                          IsChecked="True"
+                                          Tag="All"
+                                          AutomationProperties.Name="Show all downloads"
+                                          Click="Filter_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="All downloads" />
+                                    <Border Background="#EEF2EC" CornerRadius="5" Padding="6,2" Margin="7,0,0,0">
+                                        <TextBlock x:Name="AllCount" Text="0" FontSize="10" FontWeight="SemiBold" />
+                                    </Border>
+                                </StackPanel>
+                            </ToggleButton>
+                            <ToggleButton x:Name="ActiveFilter"
+                                          Style="{StaticResource FilterToggle}"
+                                          Tag="Active"
+                                          AutomationProperties.Name="Show active downloads"
+                                          Click="Filter_Click">
+                                <TextBlock Text="Active" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="CompletedFilter"
+                                          Style="{StaticResource FilterToggle}"
+                                          Tag="Completed"
+                                          AutomationProperties.Name="Show completed downloads"
+                                          Click="Filter_Click">
+                                <TextBlock Text="Completed" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="FailedFilter"
+                                          Style="{StaticResource FilterToggle}"
+                                          Tag="Failed"
+                                          AutomationProperties.Name="Show downloads needing attention"
+                                          Click="Filter_Click">
+                                <TextBlock Text="Needs attention" />
+                            </ToggleButton>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="CategoryFilterBox"
+                                      Width="120"
+                                      Height="38"
+                                      Margin="0,0,7,0"
+                                      Padding="8,0"
+                                      VerticalContentAlignment="Center"
+                                      SelectionChanged="CategoryFilter_SelectionChanged"
+                                      AutomationProperties.Name="Filter downloads by category">
+                                <ComboBoxItem Content="All types" Tag="All" />
+                                <ComboBoxItem Content="Video" Tag="Video" />
+                                <ComboBoxItem Content="Audio" Tag="Audio" />
+                                <ComboBoxItem Content="Images" Tag="Images" />
+                                <ComboBoxItem Content="Documents" Tag="Documents" />
+                                <ComboBoxItem Content="Archives" Tag="Archives" />
+                                <ComboBoxItem Content="Applications" Tag="Applications" />
+                                <ComboBoxItem Content="Other" Tag="Other" />
+                            </ComboBox>
+                            <ComboBox x:Name="SortFilterBox"
+                                      Width="130"
+                                      Height="38"
+                                      Margin="0,0,7,0"
+                                      Padding="8,0"
+                                      VerticalContentAlignment="Center"
+                                      SelectionChanged="SortFilter_SelectionChanged"
+                                      AutomationProperties.Name="Sort downloads">
+                                <ComboBoxItem Content="Newest first" Tag="Newest" />
+                                <ComboBoxItem Content="Oldest first" Tag="Oldest" />
+                                <ComboBoxItem Content="Name A–Z" Tag="Name" />
+                                <ComboBoxItem Content="Largest first" Tag="Size" />
+                            </ComboBox>
+                            <Border Width="218"
+                                    Height="38"
+                                    Padding="10,0"
+                                    CornerRadius="9"
+                                    Background="{StaticResource White}"
+                                    BorderBrush="{StaticResource Line}"
+                                    BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="25" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Path Width="15" Height="15"
+                                          Data="M11,3 A8,8 0 1 0 11,19 A8,8 0 1 0 11,3 M17,17 L21,21"
+                                          Stroke="#849087" StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                    <TextBox x:Name="SearchInput"
+                                             Grid.Column="1"
+                                             Style="{StaticResource SearchInput}"
+                                             Tag="Find a download"
+                                             AutomationProperties.Name="Search downloads"
+                                             TextChanged="SearchInput_TextChanged" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="3"
+                            CornerRadius="14"
+                            Background="{StaticResource White}"
+                            BorderBrush="{StaticResource Line}"
+                            BorderThickness="1"
+                            ClipToBounds="True">
+                        <Grid>
+                            <ListView x:Name="DownloadList"
+                                      MinHeight="340"
+                                      MaxHeight="560"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      ItemContainerStyle="{StaticResource QueueListItem}"
+                                      ItemTemplate="{StaticResource DownloadRowTemplate}"
+                                      SelectionMode="Extended"
+                                      SelectionChanged="DownloadList_SelectionChanged">
+                                <ListView.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Pause selected" Click="PauseSelected_Click" />
+                                        <MenuItem Header="Resume selected" Click="ResumeSelected_Click" />
+                                        <MenuItem Header="Remove selected" Click="RemoveSelected_Click" />
+                                        <Separator />
+                                        <MenuItem Header="Move selected up" Click="MoveSelectedUp_Click" />
+                                        <MenuItem Header="Move selected down" Click="MoveSelectedDown_Click" />
+                                        <MenuItem Header="Move selected to top" Click="MoveSelectedToTop_Click" />
+                                    </ContextMenu>
+                                </ListView.ContextMenu>
+                            </ListView>
+
+                            <StackPanel x:Name="EmptyState"
+                                        Visibility="Collapsed"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="25,38">
+                                <Border Width="64" Height="64" CornerRadius="21" Background="{StaticResource PaleGreen}" HorizontalAlignment="Center">
+                                    <Path Width="27" Height="27"
+                                          Data="M12,3 L12,15 M7,10 L12,15 L17,10 M4,19 L4,21 L20,21 L20,19"
+                                          Stroke="{StaticResource Green}" StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Border>
+                                <TextBlock x:Name="EmptyTitle"
+                                           Text="Your queue is clear."
+                                           Margin="0,17,0,0"
+                                           HorizontalAlignment="Center"
+                                           FontFamily="Segoe UI Variable Display"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Ink}" />
+                                <TextBlock x:Name="EmptySubtitle"
+                                           Text="Paste a direct link above and GoatDM will take it from here."
+                                           Margin="0,6,0,0"
+                                           HorizontalAlignment="Center"
+                                           FontSize="12"
+                                           Foreground="{StaticResource Muted}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="4" Margin="2,15,2,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="FooterText"
+                                   Text="Choose a download folder in Preferences."
+                                   FontSize="10.5"
+                                   Foreground="#8A968C"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="6,3"
+                                Cursor="Hand"
+                                AutomationProperties.Name="Open download folder"
+                                Click="OpenFolder_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="14" Height="14"
+                                      Data="M3,7 L10,7 L12,9 L21,9 L21,19 L3,19 Z M3,7 L3,5 L9,5 L11,7"
+                                      Stroke="{StaticResource Green}" StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round" />
+                                <TextBlock Text="Open download folder"
+                                           Margin="7,0,0,0"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Green}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

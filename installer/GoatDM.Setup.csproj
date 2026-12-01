@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>GoatDM.Setup</AssemblyName>
+    <RootNamespace>GoatDM.Setup</RootNamespace>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\src\GoatDM\Assets\GoatDM.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\release\GoatDM.exe" LogicalName="GoatDM.exe" />
+    <EmbeddedResource Include="..\release\tools\yt-dlp.exe" LogicalName="GoatDM.Tools.yt-dlp.exe" />
+    <EmbeddedResource Include="..\release\tools\deno.exe" LogicalName="GoatDM.Tools.deno.exe" />
+    <EmbeddedResource Include="..\release\tools\ffmpeg.exe" LogicalName="GoatDM.Tools.ffmpeg.exe" />
+    <EmbeddedResource Include="..\release\tools\SHA256SUMS.txt" LogicalName="GoatDM.Tools.SHA256SUMS.txt" />
+    <EmbeddedResource Include="..\release\licenses\yt-dlp-LICENSE.txt" LogicalName="GoatDM.Licenses.yt-dlp-LICENSE.txt" />
+    <EmbeddedResource Include="..\release\licenses\Deno-LICENSE.txt" LogicalName="GoatDM.Licenses.Deno-LICENSE.txt" />
+    <EmbeddedResource Include="..\release\licenses\GPL-3.0.txt" LogicalName="GoatDM.Licenses.GPL-3.0.txt" />
+    <EmbeddedResource Include="..\release\licenses\FFmpeg-build-info.txt" LogicalName="GoatDM.Licenses.FFmpeg-build-info.txt" />
+    <EmbeddedResource Include="..\release\licenses\ffmpeg-source.tar.xz" LogicalName="GoatDM.Licenses.ffmpeg-source.tar.xz" />
+    <EmbeddedResource Include="..\browser-extension\manifest.json" LogicalName="GoatDM.BrowserExtension.manifest.json" />
+    <EmbeddedResource Include="..\browser-extension\background.js" LogicalName="GoatDM.BrowserExtension.background.js" />
+    <EmbeddedResource Include="..\browser-extension\popup.html" LogicalName="GoatDM.BrowserExtension.popup.html" />
+    <EmbeddedResource Include="..\browser-extension\popup.js" LogicalName="GoatDM.BrowserExtension.popup.js" />
+    <EmbeddedResource Include="..\browser-extension\README.txt" LogicalName="GoatDM.BrowserExtension.README.txt" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "GoatDM: Send to downloader",
+  "version": "1.0.0",
+  "description": "Send a page or an individual link to GoatDM only when you choose.",
+  "action": {
+    "default_title": "Send current page to GoatDM",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "activeTab",
+    "contextMenus"
+  ]
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoatDM handoff</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", sans-serif; color: #18241d; background: #f4f6f1; }
+    body { width: 290px; margin: 0; padding: 18px; box-sizing: border-box; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    p { margin: 0 0 14px; color: #68766d; font-size: 12px; line-height: 1.5; }
+    button { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: #347956; color: white; font: 600 13px "Segoe UI", sans-serif; cursor: pointer; }
+    button:hover { background: #286745; }
+    button:disabled { opacity: .55; cursor: default; }
+    #status { min-height: 18px; margin-top: 10px; font-size: 11px; }
+    .privacy { margin-top: 12px; font-size: 10px; }
+  </style>
+</head>
+<body>
+  <h1>GoatDM</h1>
+  <p>Send this page to your download queue.</p>
+  <button id="send" type="button" disabled>Choose a page</button>
+  <div id="status" role="status" aria-live="polite"></div>
+  <p class="privacy">Nothing is detected or sent until you press the button.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
