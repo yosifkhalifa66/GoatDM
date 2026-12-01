@@ -65,3 +65,7 @@ dotnet run --project tests\GoatDM.SmokeTests.csproj --configuration Release
 - `Publish.ps1` - release build and packaging script.
 
 Preferences and queue history are stored under `%LOCALAPPDATA%\GoatDM`. Completed downloads are saved to the destination selected in the app.
+
+## License
+
+GoatDM is licensed under the MIT License; see [LICENSE](LICENSE). Bundled third-party tools and materials remain subject to their own licenses, included in the distribution.
